@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Sentence Builder (A2)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Forma Oraciones en Inglés (Nivel A2)</h1>
+        <p>Elige el tiempo, la forma y completa los campos para crear tu oración.</p>
+
+        <div class="options">
+            <!-- Elegir Tiempo -->
+            <fieldset>
+                <legend>1. Elige el Tiempo Verbal</legend>
+                <input type="radio" id="pastSimple" name="tense" value="simple" checked>
+                <label for="pastSimple">Pasado Simple</label><br>
+                <input type="radio" id="pastContinuous" name="tense" value="continuous">
+                <label for="pastContinuous">Pasado Continuo</label>
+            </fieldset>
+
+            <!-- Elegir Forma -->
+            <fieldset>
+                <legend>2. Elige la Forma</legend>
+                <input type="radio" id="affirmative" name="sentenceType" value="affirmative" checked>
+                <label for="affirmative">Afirmativa</label><br>
+                <input type="radio" id="negative" name="sentenceType" value="negative">
+                <label for="negative">Negativa</label><br>
+                <input type="radio" id="question" name="sentenceType" value="question">
+                <label for="question">Pregunta</label>
+            </fieldset>
+        </div>
+
+        <div class="structure-helper">
+            <h3>Estructura:</h3>
+            <p id="structureDisplay">Subject + verb (past) + complement.</p>
+        </div>
+
+        <div class="inputs">
+            <input type="text" id="subject" placeholder="Sujeto (Ej: I, you, the cat)">
+            <div class="verb-container">
+                <input type="text" id="verb" placeholder="Verbo (en infinitivo)">
+                <button id="suggestVerbBtn">Sugerir Verbo</button>
+            </div>
+            <input type="text" id="complement" placeholder="Complemento (Ej: in the park)">
+        </div>
+
+        <button id="generateBtn">Generar Oración</button>
+
+        <div class="result">
+            <h2>Oración Resultante:</h2>
+            <p id="resultText"></p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
