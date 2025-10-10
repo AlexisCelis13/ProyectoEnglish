@@ -45,17 +45,33 @@ function updateStructure() {
 }
 
 /**
- * Sugiere un verbo aleatorio de la lista.
+ * Sugiere un verbo aleatorio de la base de datos.
  */
-function suggestVerb() {
-    const randomIndex = Math.floor(Math.random() * verbs.length);
-    elements.verb.value = verbs[randomIndex];
+async function suggestVerb() {
+    try {
+        const response = await fetch('/api/verbs');
+        const result = await response.json();
+        
+        if (result.success && result.verbs.length > 0) {
+            const randomIndex = Math.floor(Math.random() * result.verbs.length);
+            elements.verb.value = result.verbs[randomIndex];
+        } else {
+            // Fallback a la lista local si hay error
+            const randomIndex = Math.floor(Math.random() * verbs.length);
+            elements.verb.value = verbs[randomIndex];
+        }
+    } catch (error) {
+        console.error('Error al obtener verbos:', error);
+        // Fallback a la lista local
+        const randomIndex = Math.floor(Math.random() * verbs.length);
+        elements.verb.value = verbs[randomIndex];
+    }
 }
 
 /**
  * Genera la oración final basada en las selecciones del usuario.
  */
-function generateSentence() {
+async function generateSentence() {
     // Obtener valores de los inputs
     const tense = document.querySelector('input[name="tense"]:checked').value;
     const type = document.querySelector('input[name="sentenceType"]:checked').value;
@@ -65,36 +81,124 @@ function generateSentence() {
 
     let finalSentence = '';
 
-    // Lógica para construir la oración
-    if (tense === 'simple') {
-        // NOTA: Esta es una simplificación. Solo añade "ed".
-        // No funciona para verbos irregulares (go -> went) o con reglas especiales (study -> studied).
-        const pastVerb = verb.endsWith('e') ? verb + 'd' : verb + 'ed';
+    try {
+        // Conjugar el verbo usando la API
+        const conjugationResponse = await fetch('/api/conjugate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ verb, tense, type, subject, complement })
+        });
 
-        if (type === 'affirmative') {
-            finalSentence = `${subject} ${pastVerb} ${complement}.`;
-        } else if (type === 'negative') {
-            finalSentence = `${subject} did not ${verb} ${complement}.`;
-        } else { // question
-            finalSentence = `Did ${subject} ${verb} ${complement}?`;
+        const conjugationResult = await conjugationResponse.json();
+        
+        if (!conjugationResult.success) {
+            // Mostrar error de validación con sugerencia
+            let errorMessage = conjugationResult.error || 'Error al conjugar verbo';
+            if (conjugationResult.suggestion) {
+                errorMessage += ` Sugerencia: "${conjugationResult.suggestion}"`;
+            }
+            elements.resultText.textContent = errorMessage;
+            elements.resultText.style.color = '#d9534f'; // Color rojo para errores
+            return;
+        }
+        
+        // Resetear color del texto a normal
+        elements.resultText.style.color = '#31708f';
+
+        const conjugatedVerb = conjugationResult.conjugated;
+        
+        // Mostrar advertencia si el verbo no está en la base de datos
+        if (conjugationResult.warning) {
+            console.warn(conjugationResult.warning);
         }
 
-    } else { // continuous
-        // Decide si usar "was" o "were" de forma simple
-        const wasOrWere = (subject.toLowerCase() === 'i' || subject.toLowerCase() === 'he' || subject.toLowerCase() === 'she' || subject.toLowerCase() === 'it') ? 'was' : 'were';
-        const ingVerb = verb.endsWith('e') ? verb.slice(0, -1) + 'ing' : verb + 'ing';
-
-        if (type === 'affirmative') {
-            finalSentence = `${subject} ${wasOrWere} ${ingVerb} ${complement}.`;
-        } else if (type === 'negative') {
-            finalSentence = `${subject} ${wasOrWere} not ${ingVerb} ${complement}.`;
-        } else { // question
-            finalSentence = `${wasOrWere} ${subject} ${ingVerb} ${complement}?`;
+        // Construir la oración según el tiempo y tipo
+        if (tense === 'simple') {
+            if (type === 'affirmative') {
+                finalSentence = `${subject} ${conjugatedVerb} ${complement}.`;
+            } else if (type === 'negative') {
+                finalSentence = `${subject} did not ${verb} ${complement}.`;
+            } else { // question
+                finalSentence = `Did ${subject} ${verb} ${complement}?`;
+            }
+        } else { // continuous
+            // Determinar was/were correctamente
+            const wasOrWere = determineWasWere(subject);
+            
+            if (type === 'affirmative') {
+                finalSentence = `${subject} ${wasOrWere} ${conjugatedVerb} ${complement}.`;
+            } else if (type === 'negative') {
+                finalSentence = `${subject} ${wasOrWere} not ${conjugatedVerb} ${complement}.`;
+            } else { // question
+                finalSentence = `${wasOrWere} ${subject} ${conjugatedVerb} ${complement}?`;
+            }
         }
+
+        // Mostrar la oración con mayúscula inicial
+        const formattedSentence = finalSentence.charAt(0).toUpperCase() + finalSentence.slice(1);
+        elements.resultText.textContent = formattedSentence;
+
+        // Guardar en la base de datos
+        await saveSentenceToDatabase(subject, verb, complement, tense, type, formattedSentence);
+
+    } catch (error) {
+        console.error('Error al generar oración:', error);
+        elements.resultText.textContent = 'Error al generar la oración. Inténtalo de nuevo.';
     }
+}
 
-    // Muestra la oración y la pone en mayúscula al inicio
-    elements.resultText.textContent = finalSentence.charAt(0).toUpperCase() + finalSentence.slice(1);
+/**
+ * Determina si usar "was" o "were" basado en el sujeto
+ */
+function determineWasWere(subject) {
+    const subjectLower = subject.toLowerCase();
+    const pluralPronouns = ['we', 'they', 'you'];
+    const singularPronouns = ['i', 'he', 'she', 'it'];
+    
+    if (singularPronouns.includes(subjectLower)) {
+        return 'was';
+    } else if (pluralPronouns.includes(subjectLower)) {
+        return 'were';
+    } else {
+        // Para nombres propios y otros sustantivos
+        const isProbablyPlural = subjectLower.endsWith('s') && 
+                               !['glass', 'class', 'pass', 'mass', 'boss', 'loss'].includes(subjectLower) &&
+                               subjectLower.length > 1;
+        return isProbablyPlural ? 'were' : 'was';
+    }
+}
+
+/**
+ * Guarda la oración generada en la base de datos
+ */
+async function saveSentenceToDatabase(subject, verb, complement, tense, sentenceType, generatedSentence) {
+    try {
+        const response = await fetch('/api/sentences', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                subject,
+                verb,
+                complement,
+                tense,
+                sentenceType,
+                generatedSentence
+            })
+        });
+
+        const result = await response.json();
+        if (result.success) {
+            console.log('Oración guardada exitosamente');
+        } else {
+            console.error('Error al guardar:', result.error);
+        }
+    } catch (error) {
+        console.error('Error de conexión:', error);
+    }
 }
 
 // --- EVENTOS ---
@@ -107,5 +211,5 @@ elements.sentenceType.forEach(radio => radio.addEventListener('change', updateSt
 elements.suggestVerbBtn.addEventListener('click', suggestVerb);
 elements.generateBtn.addEventListener('click', generateSentence);
 
-// Iniciar la página con la estructura correcta
+// Inicializar la página con la estructura correcta
 document.addEventListener('DOMContentLoaded', updateStructure);
