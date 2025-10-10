@@ -63,7 +63,42 @@ async function insertInitialVerbs() {
     { base: 'think', past: 'thought', participle: 'thought', regular: false },
     { base: 'feel', past: 'felt', participle: 'felt', regular: false },
     { base: 'find', past: 'found', participle: 'found', regular: false },
-    { base: 'leave', past: 'left', participle: 'left', regular: false }
+    { base: 'leave', past: 'left', participle: 'left', regular: false },
+    
+    // Verbos irregulares adicionales (nivel A2)
+    { base: 'cut', past: 'cut', participle: 'cut', regular: false },
+    { base: 'put', past: 'put', participle: 'put', regular: false },
+    { base: 'let', past: 'let', participle: 'let', regular: false },
+    { base: 'hit', past: 'hit', participle: 'hit', regular: false },
+    { base: 'set', past: 'set', participle: 'set', regular: false },
+    { base: 'shut', past: 'shut', participle: 'shut', regular: false },
+    { base: 'hurt', past: 'hurt', participle: 'hurt', regular: false },
+    { base: 'cost', past: 'cost', participle: 'cost', regular: false },
+    { base: 'buy', past: 'bought', participle: 'bought', regular: false },
+    { base: 'bring', past: 'brought', participle: 'brought', regular: false },
+    { base: 'catch', past: 'caught', participle: 'caught', regular: false },
+    { base: 'teach', past: 'taught', participle: 'taught', regular: false },
+    { base: 'fight', past: 'fought', participle: 'fought', regular: false },
+    { base: 'send', past: 'sent', participle: 'sent', regular: false },
+    { base: 'spend', past: 'spent', participle: 'spent', regular: false },
+    { base: 'build', past: 'built', participle: 'built', regular: false },
+    { base: 'lose', past: 'lost', participle: 'lost', regular: false },
+    { base: 'win', past: 'won', participle: 'won', regular: false },
+    { base: 'begin', past: 'began', participle: 'begun', regular: false },
+    { base: 'break', past: 'broke', participle: 'broken', regular: false },
+    { base: 'choose', past: 'chose', participle: 'chosen', regular: false },
+    { base: 'drive', past: 'drove', participle: 'driven', regular: false },
+    { base: 'fly', past: 'flew', participle: 'flown', regular: false },
+    { base: 'forget', past: 'forgot', participle: 'forgotten', regular: false },
+    { base: 'grow', past: 'grew', participle: 'grown', regular: false },
+    { base: 'hide', past: 'hid', participle: 'hidden', regular: false },
+    { base: 'ride', past: 'rode', participle: 'ridden', regular: false },
+    { base: 'sing', past: 'sang', participle: 'sung', regular: false },
+    { base: 'sit', past: 'sat', participle: 'sat', regular: false },
+    { base: 'sleep', past: 'slept', participle: 'slept', regular: false },
+    { base: 'speak', past: 'spoke', participle: 'spoken', regular: false },
+    { base: 'swim', past: 'swam', participle: 'swum', regular: false },
+    { base: 'wear', past: 'wore', participle: 'worn', regular: false }
   ];
 
   for (const verb of verbs) {
