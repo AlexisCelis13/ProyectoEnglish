@@ -13,11 +13,14 @@ app.use(express.static('.')); // Servir archivos estáticos (HTML, CSS, JS)
 
 // Configuración de la base de datos
 const pool = new Pool({
+  // Usar DATABASE_URL si está disponible (Render), sino usar variables individuales
+  connectionString: process.env.DATABASE_URL,
   host: process.env.DB_HOST,
   port: process.env.DB_PORT,
   database: process.env.DB_NAME,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
+  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
 });
 
 // Función para insertar verbos iniciales
@@ -619,7 +622,8 @@ function validateComplement(complement) {
 
 // Inicializar base de datos y servidor
 initDatabase().then(() => {
-  app.listen(port, () => {
-    console.log(`Servidor ejecutándose en http://localhost:${port}`);
+  app.listen(port, '0.0.0.0', () => {
+    console.log(`Servidor ejecutándose en puerto ${port}`);
+    console.log(`Entorno: ${process.env.NODE_ENV || 'development'}`);
   });
 });
