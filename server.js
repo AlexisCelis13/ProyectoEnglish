@@ -206,6 +206,17 @@ app.get('/api/stats', async (req, res) => {
   }
 });
 
+// Endpoint temporal para actualizar verbos (SOLO PARA DESARROLLO)
+app.post('/api/update-verbs', async (req, res) => {
+  try {
+    await insertInitialVerbs();
+    res.json({ success: true, message: 'Verbos actualizados correctamente' });
+  } catch (err) {
+    console.error('Error al actualizar verbos:', err);
+    res.status(500).json({ success: false, error: 'Error al actualizar verbos' });
+  }
+});
+
 // Obtener todos los verbos disponibles
 app.get('/api/verbs', async (req, res) => {
   try {
